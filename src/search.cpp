@@ -33,6 +33,7 @@
 #include <string>
 #include <utility>
 
+#include "attacks.h"
 #include "bitboard.h"
 #include "evaluate.h"
 #include "history.h"
@@ -1439,6 +1440,13 @@ moves_loop:  // When in check, search starts here
             // are not allowed deep, relative to rootDepth, in the search tree.
             Depth d =
               std::max(1, newDepth + std::min(-r / 1024, ss->ply < 2 * rootDepth ? 2 : 0)) + PvNode;
+
+            // Restore one reduced ply for a quiet pawn push attacking two enemy pieces.
+            if (d < newDepth && !capture && !givesCheck
+                && pos.piece_on(move.to_sq()) == make_piece(us, PAWN)
+                && more_than_one(Attacks::attacks_bb(PAWN, move.to_sq(), us)
+                                 & pos.pieces(~us, KNIGHT, BISHOP, ROOK, QUEEN)))
+                ++d;
 
             ss->reduction = newDepth - d;
             value         = -search<NonPV>(pos, ss + 1, -(alpha + 1), -alpha, d, true);
