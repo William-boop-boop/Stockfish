@@ -1512,11 +1512,11 @@ bool Position::see_ge(Move m, int threshold) const {
         if (!(stmAttackers = attackers & pieces(stm)))
             break;
 
-        // Don't allow pinned pieces to attack as long as there are
-        // pinners on their original square.
-        if (pinners(~stm) & occupied)
+        // A pinned piece can still recapture along the line to its king.
+        const Bitboard blockers = blockers_for_king(stm);
+        if ((stmAttackers & blockers) && (pinners(~stm) & occupied))
         {
-            stmAttackers &= ~blockers_for_king(stm);
+            stmAttackers &= ~blockers | line_bb(square<KING>(stm), to);
 
             if (!stmAttackers)
                 break;
