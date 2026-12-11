@@ -219,8 +219,14 @@ ExtMove* MovePicker::generate_and_score() {
         const Piece     capturedPiece = pos.piece_on(to);
 
         if constexpr (Type == CAPTURES)
+        {
             m.value =
               capture_entry(*captureHistory, pos, move, threats) + 7 * PieceValue[capturedPiece];
+
+            // In qsearch, prefer to risk less material when the target is defended.
+            if (first_stage == QSEARCH && (threats & to))
+                m.value -= PieceValue[pc];
+        }
 
         else if constexpr (Type == QUIETS)
         {
