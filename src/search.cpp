@@ -1398,9 +1398,11 @@ moves_loop:  // When in check, search starts here
             if (ttCapture)
                 r += 1057;
 
-            // Increase reduction if next ply has a lot of fail high
-            if ((ss + 1)->cutoffCnt > 1)
-                r += 257 + 1061 * ((ss + 1)->cutoffCnt > 2) + 1154 * allNode;
+            // Count successful null move pruning at the next ply as one extra cutoff,
+            // even if several siblings failed high this way.
+            const int cutoffs = (ss + 1)->cutoffCnt + ((ss + 1)->priorNMPFailHigh > 0);
+            if (cutoffs > 1)
+                r += 257 + 1061 * (cutoffs > 2) + 1154 * allNode;
 
             // For first picked move (ttMove) reduce reduction
             else if (move == ttData.move)
